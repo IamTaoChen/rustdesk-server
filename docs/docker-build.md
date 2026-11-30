@@ -4,7 +4,21 @@ Initialize the shared protocol submodule, then build from the repository root:
 
 ```sh
 git submodule update --init --recursive
-docker build -f docker/Dockerfile.source -t rustdesk-server:local .
+make docker-build
+```
+
+`make` also runs this target. By default it builds `with-api` as `rustdesk-server:with-api`, equivalent to:
+
+```sh
+docker build -f docker/Dockerfile.source --target with-api -t rustdesk-server:with-api .
+```
+
+Override the image tag, target or additional Docker build arguments as needed:
+
+```sh
+make docker-build DOCKER_IMAGE=your-registry/rustdesk-server:your-tag
+make docker-build DOCKER_TARGET=server-runtime DOCKER_IMAGE=rustdesk-server:local
+make docker-build DOCKER_BUILD_ARGS='--build-arg API_IMAGE=your-registry/rustdesk-api:your-tag'
 ```
 
 The source image uses Rust 1.92, the committed lockfile, Debian 13 and s6-overlay 3.2.3.2. Its default target runs `hbbs` and `hbbr` under s6, with a health check for live services. Set `S6_ARCH=aarch64` for ARM64 or the matching s6 architecture for another platform. The builder runs for the selected Docker platform. `.dockerignore` allows only build inputs: local environment files, credentials, Git history, runtime data and development artifacts are excluded. The tracked SQLite schema fixture is available only to the compiler; it is not copied into the runtime image.
